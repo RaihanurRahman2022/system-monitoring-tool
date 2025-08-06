@@ -1,0 +1,101 @@
+environment: development
+
+server:
+  address: "0.0.0.0"
+  port: 8080
+  read_timeout: 30
+  write_timeout: 30
+  max_header_bytes: 1048576
+  allowed_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+monitoring:
+  interval: 30  # Check every 30 seconds for testing
+  timeout: 10   # seconds
+  retries: 3
+  
+  services:
+    # Test with real public APIs
+    httpbin:
+      name: "HTTPBin API"
+      url: "https://httpbin.org"
+      environment: "testing"
+      project: "demo"
+      type: "http"
+      health_check: "https://httpbin.org/status/200"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 5000  # 5 seconds
+        error_rate: 10.0     # 10%
+        availability: 95.0   # 95%
+
+    jsonplaceholder:
+      name: "JSONPlaceholder API"
+      url: "https://jsonplaceholder.typicode.com"
+      environment: "testing"
+      project: "demo"
+      type: "http"
+      health_check: "https://jsonplaceholder.typicode.com/posts/1"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 3000
+        error_rate: 5.0
+        availability: 98.0
+
+    # Simulate a failing service
+    failing-service:
+      name: "Failing Service (Demo)"
+      url: "https://this-service-does-not-exist-12345.com"
+      environment: "testing"
+      project: "demo"
+      type: "http"
+      health_check: "https://this-service-does-not-exist-12345.com/health"
+      timeout: 3
+      retries: 1
+      thresholds:
+        response_time: 1000
+        error_rate: 1.0
+        availability: 99.9
+
+    # TCP service example (using a public service)
+    google-dns:
+      name: "Google DNS"
+      url: "8.8.8.8:53"
+      environment: "testing"
+      project: "demo"
+      type: "tcp"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 2000
+        error_rate: 1.0
+        availability: 99.5
+
+  metrics:
+    enabled: true
+    port: 9090
+    path: "/metrics"
+    collectors:
+      - "service_up"
+      - "response_time"
+      - "error_rate"
+      - "availability"
+
+  alerts:
+    enabled: false  # Disabled for testing
+    webhook_url: ""
+    email: []
+    slack: ""
+
+database:
+  type: "sqlite"
+  database: "monitoring.db"
+
+auth:
+  enabled: false
+  secret: "test-secret"
+  expiration: 24
+  issuer: "system-monitoring" 

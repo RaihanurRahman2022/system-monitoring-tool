@@ -1,0 +1,183 @@
+environment: development
+
+server:
+  address: "0.0.0.0"
+  port: 8080
+  read_timeout: 30
+  write_timeout: 30
+  max_header_bytes: 1048576
+  allowed_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+monitoring:
+  interval: 60  # seconds
+  timeout: 10   # seconds
+  retries: 3
+  
+  services:
+    # Company-wide microservices
+    user-service:
+      name: "User Service"
+      url: "https://user-service.company.com"
+      environment: "production"
+      project: "company-wide"
+      type: "http"
+      health_check: "https://user-service.company.com/health"
+      headers:
+        Authorization: "Bearer ${API_TOKEN}"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 2000  # milliseconds
+        error_rate: 5.0      # percentage
+        availability: 99.5   # percentage
+
+    auth-service:
+      name: "Authentication Service"
+      url: "https://auth-service.company.com"
+      environment: "production"
+      project: "company-wide"
+      type: "http"
+      health_check: "https://auth-service.company.com/health"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 1500
+        error_rate: 2.0
+        availability: 99.9
+
+    payment-service:
+      name: "Payment Service"
+      url: "https://payment-service.company.com"
+      environment: "production"
+      project: "company-wide"
+      type: "http"
+      health_check: "https://payment-service.company.com/health"
+      timeout: 10
+      retries: 3
+      thresholds:
+        response_time: 5000
+        error_rate: 1.0
+        availability: 99.99
+
+    # Project-specific services
+    ecommerce-api:
+      name: "E-commerce API"
+      url: "https://api.ecommerce-project.com"
+      environment: "staging"
+      project: "ecommerce"
+      type: "http"
+      health_check: "https://api.ecommerce-project.com/health"
+      timeout: 8
+      retries: 2
+      thresholds:
+        response_time: 3000
+        error_rate: 3.0
+        availability: 99.0
+
+    inventory-service:
+      name: "Inventory Service"
+      url: "https://inventory.ecommerce-project.com"
+      environment: "staging"
+      project: "ecommerce"
+      type: "http"
+      health_check: "https://inventory.ecommerce-project.com/health"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 2000
+        error_rate: 2.0
+        availability: 99.5
+
+    # Database services
+    postgres-main:
+      name: "PostgreSQL Main"
+      url: "postgres.company.com:5432"
+      environment: "production"
+      project: "company-wide"
+      type: "tcp"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 1000
+        error_rate: 1.0
+        availability: 99.9
+
+    redis-cache:
+      name: "Redis Cache"
+      url: "redis.company.com:6379"
+      environment: "production"
+      project: "company-wide"
+      type: "tcp"
+      timeout: 3
+      retries: 2
+      thresholds:
+        response_time: 500
+        error_rate: 1.0
+        availability: 99.5
+
+    # Development environment services
+    dev-user-service:
+      name: "User Service (Dev)"
+      url: "http://localhost:8081"
+      environment: "development"
+      project: "company-wide"
+      type: "http"
+      health_check: "http://localhost:8081/health"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 3000
+        error_rate: 10.0
+        availability: 95.0
+
+    dev-auth-service:
+      name: "Auth Service (Dev)"
+      url: "http://localhost:8082"
+      environment: "development"
+      project: "company-wide"
+      type: "http"
+      health_check: "http://localhost:8082/health"
+      timeout: 5
+      retries: 2
+      thresholds:
+        response_time: 3000
+        error_rate: 10.0
+        availability: 95.0
+
+  metrics:
+    enabled: true
+    port: 9090
+    path: "/metrics"
+    collectors:
+      - "service_up"
+      - "response_time"
+      - "error_rate"
+      - "availability"
+
+  alerts:
+    enabled: true
+    webhook_url: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+    email:
+      - "admin@company.com"
+      - "devops@company.com"
+    slack: "#monitoring-alerts"
+
+database:
+  type: "sqlite"
+  database: "monitoring.db"
+  # For PostgreSQL:
+  # type: "postgres"
+  # host: "localhost"
+  # port: 5432
+  # username: "monitoring"
+  # password: "password"
+  # database: "monitoring"
+  # ssl_mode: "disable"
+
+auth:
+  enabled: false
+  secret: "your-secret-key-here"
+  expiration: 24  # hours
+  issuer: "system-monitoring" 
